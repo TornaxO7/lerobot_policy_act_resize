@@ -9,7 +9,7 @@ license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
     # Subclasses ACT's config and policy, so it follows ACT's internals rather than a public API.
-    "lerobot>=0.6,<0.7",
+    "lerobot>=0.7.0",
 ]
 
 [build-system]

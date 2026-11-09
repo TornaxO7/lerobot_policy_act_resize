@@ -9,7 +9,7 @@ setting, `resize_shapes`, and leaves everything else ACT does unchanged.
 
 ## Install
 
-Into the same environment as LeRobot (0.6.x):
+Into the same environment as LeRobot (0.7.0 or newer):
 
 ```bash
 uv pip install git+https://github.com/TornaxO7/lerobot_policy_act_resize

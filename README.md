@@ -1,11 +1,6 @@
 # lerobot_policy_act_resize
 
-[LeRobot](https://github.com/huggingface/lerobot)'s ACT policy, with chosen cameras resized before
-they reach the vision backbone — in training and in deployment alike, without either having to know.
-
-ACT has no resize option: every camera goes through the ResNet at its recorded size, and a
-1280×720 camera costs about eighteen times the activations of a 224×224 one. This plugin adds one
-setting, `resize_shapes`, and leaves everything else ACT does unchanged.
+This plugin provides a modified ACT policy where you can set the camera size before they get feeded to the actual ACT policy.
 
 ## Install
 
@@ -20,19 +15,13 @@ uv pip install git+https://github.com/TornaxO7/lerobot_policy_act_resize
 ```bash
 lerobot-train \
   --policy.type=act_resize \
-  --policy.resize_shapes='{"head": [360, 640]}' \
+  --policy.resize_shapes='{"camera1": [360, 640], "camera2": [240, 320]}' \
   ...   # every other ACT argument, unchanged
 ```
 
 - Sizes are `[height, width]`.
-- Cameras are named as in the dataset: `head` or `observation.images.head`. A camera the dataset
-  does not have is refused when training starts.
-- Cameras not named keep their recorded size. Each camera gets its own size, so a 4:3 wrist camera
-  and a 16:9 head camera can both keep their aspect ratio:
-
-  ```bash
-  --policy.resize_shapes='{"head": [360, 640], "wrist_left": [240, 320], "wrist_right": [240, 320]}'
-  ```
+- The camera name is taken from the dataset.
+- Cameras not named keep their recorded size.
 
 `lerobot-train` finds the plugin by itself: it imports every installed distribution whose name
 starts with `lerobot_policy_`.
@@ -58,16 +47,6 @@ register_third_party_plugins()
 ```
 
 Without either, loading fails on the unknown policy type rather than running at the wrong size.
-
-## How it works
-
-ACT gathers its camera images in two places: `forward` (training) and `predict_action_chunk`
-(inference — `select_action` and temporal ensembling both go through it). `ACTResizePolicy`
-overrides both and resizes the configured cameras with area interpolation before handing the batch
-to ACT. ACT computes its image position embeddings from the feature map at every call, so smaller
-images need nothing else changed. The backbone keeps its weights and the number of parameters is
-the same; what shrinks is the number of pixels through the ResNet and of image tokens in the
-transformer.
 
 ## Develop
 
